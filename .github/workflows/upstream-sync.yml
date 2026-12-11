@@ -57,8 +57,6 @@ jobs:
           SOURCE = Path("toffee_playlist.m3u")
           DATA = json.loads(Path("toffee_data.json").read_text(encoding="utf-8"))
           BASE = "https://coffe.kafi-tv.xyz.ci"
-          ROUTES = Path("c")
-          ROUTES.mkdir(exist_ok=True)
 
           # Match the structured JSON metadata by exact channel name.
           json_channels = {}
@@ -118,12 +116,6 @@ jobs:
           if not channels:
               raise SystemExit("No channels parsed; refusing to publish empty playlists")
 
-          # Remove misleading static .m3u8 wrappers. The Cloudflare Worker
-          # serves real upstream HLS manifests dynamically at these paths.
-          for old in ROUTES.glob("*.m3u8"):
-              old.unlink()
-          (ROUTES / ".gitkeep").touch()
-
           # Main IPTV playlist points to stable custom-domain paths, not expiring URLs.
           playlist = ["#EXTM3U"]
           for item in channels:
@@ -151,10 +143,9 @@ jobs:
               encoding="utf-8"
           )
 
-          # Validate route references. The Worker resolves each route dynamically.
+          # Validate route references. The Worker resolves /c/<slug>.m3u8 dynamically.
           assert len(channels) > 0
           assert all(x["public_url"].startswith(BASE + "/c/") for x in channels)
-          assert not list(ROUTES.glob("*.m3u8"))
           print(f"Generated {len(channels)} IPTV entries for dynamic HLS proxy routes.")
           PY
 
@@ -164,7 +155,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- toffee_playlist.m3u toffee_data.json playlists.m3u index.json c
+          git add -- toffee_playlist.m3u toffee_data.json playlists.m3u index.json
           if git diff --cached --quiet; then
             echo "No upstream changes; generated outputs are already current."
             exit 0
