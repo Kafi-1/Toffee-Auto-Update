@@ -1,3 +1,4 @@
 #EXTM3U
-#EXTINF:-1,Saudi Quran
+#EXT-X-VERSION:3
+#EXT-X-STREAM-INF:BANDWIDTH=5000000
 https://prod-linear-media.toffeelive.com/cdn/live/saudi_quran/playlist.m3u8?edge-cache-token=Expires=1796990435~Starts=1796986835~URLPrefix=aHR0cHM6Ly9wcm9kLWxpbmVhci1tZWRpYS50b2ZmZWVsaXZlLmNvbQ~Data=eyJzdWJzY3JpYmVyX2lkIjoiMmYyNmEyZmYtODRkYS00NzRiLWJiN2EtMjFlY2VhZTIyNDBmIn0~Signature=ZL5qvlEhnuHEIFKPwMu0ndYX8MDXR4VkXIhzuKudtq1_4SyC95ZBE7Lq7ye-wPeBJ_V7k9OSm3z582VCMiXTCQ
