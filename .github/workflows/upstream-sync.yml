@@ -1,0 +1,76 @@
+name: Sync Toffee playlist from upstream
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/upstream-sync.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: toffee-upstream-sync
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download source files
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 "https://raw.githubusercontent.com/sm-monirulislam/Toffee-Auto-Update/main/toffee_playlist.m3u" -o toffee_playlist.m3u
+          curl --fail --location --retry 3 "https://raw.githubusercontent.com/sm-monirulislam/Toffee-Auto-Update/main/toffee_data.json" -o toffee_data.json
+          python -m json.tool toffee_data.json >/dev/null
+          grep -q '^#EXTM3U' toffee_playlist.m3u
+      - name: Generate public playlists and channel routes
+        run: |
+          set -euo pipefail
+          cp toffee_playlist.m3u playlists.m3u
+          python <<'PY'
+          import json, re
+          from pathlib import Path
+          from datetime import datetime, timezone
+          lines = [x.strip() for x in Path("toffee_playlist.m3u").read_text(encoding="utf-8").splitlines()]
+          out = Path("c"); out.mkdir(exist_ok=True)
+          channels, used, pending = [], set(), None
+          for line in lines:
+              if line.startswith("#EXTINF:"):
+                  m = re.search(r",([^,]+)$", line)
+                  pending = {"name": m.group(1).strip() if m else "Unknown Channel",
+                    "group": (re.search(r'group-title="([^"]*)"', line) or [None, ""])[1],
+                    "logo": (re.search(r'tvg-logo="([^"]*)"', line) or [None, ""])[1]}
+              elif line and not line.startswith("#") and line.lower().startswith(("http://","https://")) and pending:
+                  base = re.sub(r"[^a-z0-9]+","-",pending["name"].lower()).strip("-") or f"channel-{len(channels)+1}"
+                  slug, n = base, 2
+                  while slug in used: slug, n = f"{base}-{n}", n+1
+                  used.add(slug)
+                  item = {**pending,"id":slug,"url":line,"path":f"c/{slug}.m3u8"}
+                  channels.append(item)
+                  (out/f"{slug}.m3u8").write_text(f'#EXTM3U\n#EXTINF:-1,{pending["name"]}\n{line}\n',encoding="utf-8")
+                  pending = None
+          if not channels: raise SystemExit("No channels parsed; refusing empty output")
+          active = {f"{x['id']}.m3u8" for x in channels}
+          for f in Path(".").glob("*.m3u8"): f.unlink()
+          for f in out.glob("*.m3u8"):
+              if f.name not in active: f.unlink()
+          (out/".gitkeep").touch()
+          index = {"generated_at":datetime.now(timezone.utc).isoformat(),"source":"toffee_playlist.m3u","count":len(channels),"channels":channels}
+          Path("index.json").write_text(json.dumps(index,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(f"Generated {len(channels)} channel routes")
+          PY
+      - name: Commit and push all generated outputs
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- toffee_playlist.m3u toffee_data.json playlists.m3u index.json c '*.m3u8'
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Sync Toffee sources and regenerate playlists"
+          git push origin HEAD:main
