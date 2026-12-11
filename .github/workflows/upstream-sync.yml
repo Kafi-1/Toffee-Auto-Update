@@ -20,58 +20,162 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
         with:
           ref: main
-      - name: Download source files
+          fetch-depth: 0
+
+      - name: Download latest upstream files
+        shell: bash
         run: |
           set -euo pipefail
-          curl --fail --location --retry 3 --retry-all-errors -H "Cache-Control: no-cache" "https://raw.githubusercontent.com/sm-monirulislam/Toffee-Auto-Update/main/toffee_playlist.m3u?nocache=$(date +%s)" -o toffee_playlist.m3u
-          curl --fail --location --retry 3 --retry-all-errors -H "Cache-Control: no-cache" "https://raw.githubusercontent.com/sm-monirulislam/Toffee-Auto-Update/main/toffee_data.json?nocache=$(date +%s)" -o toffee_data.json
+          cache_bust="$(date +%s)"
+          curl --fail --location --silent --show-error --retry 5 --retry-all-errors --retry-delay 3 \
+            -H "Cache-Control: no-cache" \
+            "https://raw.githubusercontent.com/sm-monirulislam/Toffee-Auto-Update/main/toffee_playlist.m3u?refresh=${cache_bust}" \
+            -o toffee_playlist.m3u
+          curl --fail --location --silent --show-error --retry 5 --retry-all-errors --retry-delay 3 \
+            -H "Cache-Control: no-cache" \
+            "https://raw.githubusercontent.com/sm-monirulislam/Toffee-Auto-Update/main/toffee_data.json?refresh=${cache_bust}" \
+            -o toffee_data.json
           python -m json.tool toffee_data.json >/dev/null
           grep -q '^#EXTM3U' toffee_playlist.m3u
-      - name: Generate public playlists and channel routes
+          grep -q '"status"[[:space:]]*:[[:space:]]*"success"' toffee_data.json
+
+      - name: Generate IPTV playlist, HLS routes and index
+        shell: bash
         run: |
           set -euo pipefail
-          cp toffee_playlist.m3u playlists.m3u
           python <<'PY'
-          import json, re
+          import json
+          import re
           from pathlib import Path
           from datetime import datetime, timezone
-          lines = [x.strip() for x in Path("toffee_playlist.m3u").read_text(encoding="utf-8").splitlines()]
-          out = Path("c"); out.mkdir(exist_ok=True)
-          channels, used, pending = [], set(), None
+          from urllib.parse import urlparse
+
+          SOURCE = Path("toffee_playlist.m3u")
+          DATA = json.loads(Path("toffee_data.json").read_text(encoding="utf-8"))
+          BASE = "https://coffe.kafi-tv.xyz.ci"
+          ROUTES = Path("c")
+          ROUTES.mkdir(exist_ok=True)
+
+          # Match the structured JSON metadata by exact channel name.
+          json_channels = {}
+          for channel in DATA.get("response", []):
+              if isinstance(channel, dict) and channel.get("name"):
+                  json_channels[channel["name"].strip().casefold()] = channel
+
+          lines = [line.strip() for line in SOURCE.read_text(encoding="utf-8").splitlines()]
+          channels, used = [], set()
+          pending = None
+
           for line in lines:
               if line.startswith("#EXTINF:"):
-                  m = re.search(r",([^,]+)$", line)
-                  pending = {"name": m.group(1).strip() if m else "Unknown Channel",
-                    "group": (re.search(r'group-title="([^"]*)"', line) or [None, ""])[1],
-                    "logo": (re.search(r'tvg-logo="([^"]*)"', line) or [None, ""])[1]}
-              elif line and not line.startswith("#") and line.lower().startswith(("http://","https://")) and pending:
-                  base = re.sub(r"[^a-z0-9]+","-",pending["name"].lower()).strip("-") or f"channel-{len(channels)+1}"
-                  slug, n = base, 2
-                  while slug in used: slug, n = f"{base}-{n}", n+1
-                  used.add(slug)
-                  item = {**pending,"id":slug,"url":line,"path":f"c/{slug}.m3u8"}
-                  channels.append(item)
-                  (out/f"{slug}.m3u8").write_text(f'#EXTM3U\n#EXTINF:-1,{pending["name"]}\n{line}\n',encoding="utf-8")
-                  pending = None
-          if not channels: raise SystemExit("No channels parsed; refusing empty output")
-          active = {f"{x['id']}.m3u8" for x in channels}
-          for f in Path(".").glob("*.m3u8"): f.unlink()
-          for f in out.glob("*.m3u8"):
-              if f.name not in active: f.unlink()
-          (out/".gitkeep").touch()
-          index = {"generated_at":datetime.now(timezone.utc).isoformat(),"source":"toffee_playlist.m3u","count":len(channels),"channels":channels}
-          Path("index.json").write_text(json.dumps(index,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-          print(f"Generated {len(channels)} channel routes")
+                  name_match = re.search(r",([^,]+)$", line)
+                  name = name_match.group(1).strip() if name_match else "Unknown Channel"
+                  group_match = re.search(r'group-title="([^"]*)"', line)
+                  logo_match = re.search(r'tvg-logo="([^"]*)"', line)
+                  pending = {
+                      "name": name,
+                      "group": group_match.group(1) if group_match else "",
+                      "logo": logo_match.group(1) if logo_match else ""
+                  }
+                  continue
+
+              if not line or line.startswith("#") or not pending:
+                  continue
+              if not line.lower().startswith(("https://", "http://")):
+                  continue
+
+              parsed = urlparse(line)
+              if parsed.scheme != "https" or not parsed.netloc:
+                  raise SystemExit(f"Rejected invalid/non-HTTPS stream URL for {pending['name']}")
+
+              base = re.sub(r"[^a-z0-9]+", "-", pending["name"].casefold()).strip("-")
+              base = base or f"channel-{len(channels)+1}"
+              slug, suffix = base, 2
+              while slug in used:
+                  slug, suffix = f"{base}-{suffix}", suffix + 1
+              used.add(slug)
+
+              metadata = json_channels.get(pending["name"].casefold(), {})
+              headers = metadata.get("headers", {}) if isinstance(metadata, dict) else {}
+              item = {
+                  **pending,
+                  "id": slug,
+                  "url": line,
+                  "path": f"c/{slug}.m3u8",
+                  "public_url": f"{BASE}/c/{slug}.m3u8",
+                  "headers": headers if isinstance(headers, dict) else {}
+              }
+              channels.append(item)
+
+              # This is a valid HLS master playlist (not an EXTINF-style IPTV list).
+              # The upstream signed URL is refreshed by the scheduled sync.
+              route = (
+                  "#EXTM3U\n"
+                  "#EXT-X-VERSION:3\n"
+                  "#EXT-X-STREAM-INF:BANDWIDTH=5000000\n"
+                  f"{line}\n"
+              )
+              (ROUTES / f"{slug}.m3u8").write_text(route, encoding="utf-8")
+              pending = None
+
+          if not channels:
+              raise SystemExit("No channels parsed; refusing to publish empty playlists")
+
+          # Remove stale generated routes only; leave unrelated files untouched.
+          active_files = {f"{item['id']}.m3u8" for item in channels}
+          for old in ROUTES.glob("*.m3u8"):
+              if old.name not in active_files:
+                  old.unlink()
+          (ROUTES / ".gitkeep").touch()
+
+          # Main IPTV playlist points to stable custom-domain paths, not expiring URLs.
+          playlist = ["#EXTM3U"]
+          for item in channels:
+              attrs = []
+              if item["logo"]:
+                  attrs.append(f'tvg-logo="{item["logo"]}"')
+              if item["group"]:
+                  attrs.append(f'group-title="{item["group"]}"')
+              attr_text = (" " + " ".join(attrs)) if attrs else ""
+              playlist.append(f'#EXTINF:-1{attr_text},{item["name"]}')
+              playlist.append(item["public_url"])
+          Path("playlists.m3u").write_text("\n".join(playlist) + "\n", encoding="utf-8")
+
+          index = {
+              "status": "success",
+              "generated_at": datetime.now(timezone.utc).isoformat(),
+              "source": "sm-monirulislam/Toffee-Auto-Update",
+              "source_updated": DATA.get("Last_update"),
+              "count": len(channels),
+              "playlist": f"{BASE}/playlists.m3u",
+              "channels": channels
+          }
+          Path("index.json").write_text(
+              json.dumps(index, ensure_ascii=False, indent=2) + "\n",
+              encoding="utf-8"
+          )
+
+          # Basic integrity checks before committing.
+          assert len(list(ROUTES.glob("*.m3u8"))) == len(channels)
+          assert all((ROUTES / f"{x['id']}.m3u8").is_file() for x in channels)
+          assert all(x["public_url"].startswith(BASE + "/c/") for x in channels)
+          print(f"Generated {len(channels)} HLS routes and custom-domain IPTV entries.")
           PY
-      - name: Commit and push all generated outputs
+
+      - name: Commit and push generated files
+        shell: bash
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- toffee_playlist.m3u toffee_data.json playlists.m3u index.json c '*.m3u8'
-          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
-          git commit -m "Sync Toffee sources and regenerate playlists"
+          git add -- toffee_playlist.m3u toffee_data.json playlists.m3u index.json c
+          if git diff --cached --quiet; then
+            echo "No upstream changes; generated outputs are already current."
+            exit 0
+          fi
+          git commit -m "Sync Toffee streams and regenerate stable playlist routes"
           git push origin HEAD:main
