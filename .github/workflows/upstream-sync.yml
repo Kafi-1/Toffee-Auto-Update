@@ -101,8 +101,6 @@ jobs:
               }
               channels.append(item)
 
-              # HLS manifests must be served dynamically by worker/index.js.
-              # A static wrapper file cannot proxy the upstream manifest.
               pending = None
 
           if not channels:
@@ -152,5 +150,7 @@ jobs:
             echo "No upstream changes; generated outputs are already current."
             exit 0
           fi
-          git commit -m "Sync Toffee streams and regenerate stable playlist routes"
+          git commit -m "Sync upstream Toffee streams and regenerate playlist"
+          git fetch origin main
+          git rebase origin/main
           git push origin HEAD:main
