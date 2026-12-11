@@ -44,7 +44,6 @@ jobs:
           import json
           import re
           from pathlib import Path
-          from datetime import datetime, timezone
           from urllib.parse import urlparse
 
           SOURCE = Path("toffee_playlist.m3u")
@@ -121,7 +120,6 @@ jobs:
 
           index = {
               "status": "success",
-              "generated_at": datetime.now(timezone.utc).isoformat(),
               "source": "sm-monirulislam/Toffee-Auto-Update",
               "source_updated": DATA.get("Last_update"),
               "count": len(channels),
