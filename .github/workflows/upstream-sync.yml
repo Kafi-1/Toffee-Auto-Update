@@ -13,11 +13,12 @@ permissions:
 
 concurrency:
   group: toffee-upstream-sync
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -25,8 +26,8 @@ jobs:
       - name: Download source files
         run: |
           set -euo pipefail
-          curl --fail --location --retry 3 "https://raw.githubusercontent.com/sm-monirulislam/Toffee-Auto-Update/main/toffee_playlist.m3u" -o toffee_playlist.m3u
-          curl --fail --location --retry 3 "https://raw.githubusercontent.com/sm-monirulislam/Toffee-Auto-Update/main/toffee_data.json" -o toffee_data.json
+          curl --fail --location --retry 3 --retry-all-errors -H "Cache-Control: no-cache" "https://raw.githubusercontent.com/sm-monirulislam/Toffee-Auto-Update/main/toffee_playlist.m3u?nocache=$(date +%s)" -o toffee_playlist.m3u
+          curl --fail --location --retry 3 --retry-all-errors -H "Cache-Control: no-cache" "https://raw.githubusercontent.com/sm-monirulislam/Toffee-Auto-Update/main/toffee_data.json?nocache=$(date +%s)" -o toffee_data.json
           python -m json.tool toffee_data.json >/dev/null
           grep -q '^#EXTM3U' toffee_playlist.m3u
       - name: Generate public playlists and channel routes
