@@ -26,23 +26,16 @@ jobs:
           ref: main
           fetch-depth: 0
 
-      - name: Download latest upstream files
+      - name: Pull original files from Monirul vai upstream
         shell: bash
         run: |
           set -euo pipefail
-          cache_bust="$(date +%s)"
-          curl --fail --location --silent --show-error --retry 5 --retry-all-errors --retry-delay 3 \
-            -H "Cache-Control: no-cache" \
-            "https://raw.githubusercontent.com/sm-monirulislam/Toffee-Auto-Update/main/toffee_playlist.m3u?refresh=${cache_bust}" \
-            -o toffee_playlist.m3u
-          curl --fail --location --silent --show-error --retry 5 --retry-all-errors --retry-delay 3 \
-            -H "Cache-Control: no-cache" \
-            "https://raw.githubusercontent.com/sm-monirulislam/Toffee-Auto-Update/main/toffee_data.json?refresh=${cache_bust}" \
-            -o toffee_data.json
+          git remote add upstream https://github.com/sm-monirulislam/Toffee-Auto-Update.git
+          git fetch upstream main
+          git checkout upstream/main -- README.md image .github/workflows/toffee_main.yml toffee_playlist.m3u toffee_data.json
           python -m json.tool toffee_data.json >/dev/null
           grep -q '^#EXTM3U' toffee_playlist.m3u
           grep -q '"status"[[:space:]]*:[[:space:]]*"success"' toffee_data.json
-
       - name: Generate IPTV playlist, HLS routes and index
         shell: bash
         run: |
@@ -103,8 +96,7 @@ jobs:
                   **pending,
                   "id": slug,
                   "url": line,
-                  "path": f"c/{slug}.m3u8",
-                  "public_url": f"{BASE}/c/{slug}.m3u8",
+                  "public_url": line,
                   "headers": headers if isinstance(headers, dict) else {}
               }
               channels.append(item)
@@ -116,7 +108,7 @@ jobs:
           if not channels:
               raise SystemExit("No channels parsed; refusing to publish empty playlists")
 
-          # Main IPTV playlist points to stable custom-domain paths, not expiring URLs.
+          # Direct signed Toffee URLs are refreshed by this workflow every five minutes.
           playlist = ["#EXTM3U"]
           for item in channels:
               attrs = []
@@ -143,10 +135,10 @@ jobs:
               encoding="utf-8"
           )
 
-          # Validate route references. The Worker resolves /c/<slug>.m3u8 dynamically.
+          # Validate that every generated channel points to a live HTTPS source URL.
           assert len(channels) > 0
-          assert all(x["public_url"].startswith(BASE + "/c/") for x in channels)
-          print(f"Generated {len(channels)} IPTV entries for dynamic HLS proxy routes.")
+          assert all(x["public_url"].startswith("https://") for x in channels)
+          print(f"Generated {len(channels)} IPTV entries with refreshed upstream stream URLs.")
           PY
 
       - name: Commit and push generated files
