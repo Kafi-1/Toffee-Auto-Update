@@ -1,4 +1,0 @@
-name = "kafi-toffee-hls"
-main = "worker/index.js"
-compatibility_date = "2026-12-11"
-workers_dev = true
