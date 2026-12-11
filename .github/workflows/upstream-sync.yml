@@ -2,7 +2,7 @@ name: Sync Toffee playlist from upstream
 
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "*/15 * * * *"
   workflow_dispatch:
   push:
     paths:
@@ -32,7 +32,7 @@ jobs:
           set -euo pipefail
           git remote add upstream https://github.com/sm-monirulislam/Toffee-Auto-Update.git
           git fetch upstream main
-          git checkout upstream/main -- README.md image .github/workflows/toffee_main.yml toffee_playlist.m3u toffee_data.json
+          git checkout upstream/main -- README.md image
           python -m json.tool toffee_data.json >/dev/null
           grep -q '^#EXTM3U' toffee_playlist.m3u
           grep -q '"status"[[:space:]]*:[[:space:]]*"success"' toffee_data.json
