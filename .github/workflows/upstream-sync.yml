@@ -2,7 +2,7 @@ name: Sync Toffee playlist from upstream
 
 on:
   schedule:
-    - cron: "7,22,37,52 * * * *"
+    - cron: "*/30 * * * *"
   workflow_dispatch:
   push:
     paths:
