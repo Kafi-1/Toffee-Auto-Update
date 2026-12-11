@@ -2,9 +2,15 @@ name: Auto Generate Toffee Playlist
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "*/15 * * * *"
 
 permissions:
   contents: write
+
+concurrency:
+  group: toffee-main-refresh
+  cancel-in-progress: false
 
 jobs:
   build:
