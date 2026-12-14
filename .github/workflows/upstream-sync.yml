@@ -2,7 +2,8 @@ name: Sync Toffee playlist from upstream
 
 on:
   schedule:
-    - cron: "7,22,37,52 * * * *"
+    # Upstream bot runs at :00 and :30; sync after it finishes.
+    - cron: "10,40 * * * *"
   workflow_dispatch:
   push:
     paths:
@@ -105,7 +106,7 @@ jobs:
           if not channels:
               raise SystemExit("No channels parsed; refusing to publish empty playlists")
 
-          # Direct signed Toffee URLs are refreshed by this workflow every five minutes.
+          # Direct signed Toffee URLs are copied from the upstream bot after its 30-minute refresh.
           playlist = ["#EXTM3U"]
           for item in channels:
               attrs = []
