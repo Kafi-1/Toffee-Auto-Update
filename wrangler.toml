@@ -1,0 +1,6 @@
+name = "toffee-auto-update"
+main = "worker.js"
+compatibility_date = "2026-12-14"
+workers_dev = true
+
+# Add the custom domain coffe.kafi-tv.xyz.ci in Cloudflare Workers > Triggers.
