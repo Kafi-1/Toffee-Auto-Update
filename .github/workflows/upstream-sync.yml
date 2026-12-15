@@ -1,7 +1,7 @@
 name: Sync Toffee source files and regenerate playlist
 
 on:
-  # A config change also starts a complete sync immediately.
+  # A config change also starts a complete sync immediately. Sync the latest upstream snapshot.
   push:
     branches: [main]
     paths:
