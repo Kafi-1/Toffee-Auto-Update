@@ -1,6 +1,7 @@
 const FILES = {
   "/": { key: "index.json", type: "application/json; charset=utf-8" },
   "/index.json": { key: "index.json", type: "application/json; charset=utf-8" },
+  "/channels.json": { key: "index.json", type: "application/json; charset=utf-8" },
   "/playlists.m3u": { key: "playlists.m3u", type: "application/vnd.apple.mpegurl; charset=utf-8" },
   "/health": { health: true, type: "application/json; charset=utf-8" },
 };
@@ -12,7 +13,7 @@ function reply(body, status, type, extra = {}) {
       "Content-Type": type,
       "Access-Control-Allow-Origin": "*",
       "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
-      "Cache-Control": "public, max-age=30, s-maxage=30",
+      "Cache-Control": "no-store, no-cache, must-revalidate",
       "X-Content-Type-Options": "nosniff",
       ...extra,
     },
