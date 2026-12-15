@@ -1,9 +1,9 @@
 name: Sync Toffee source files and regenerate playlist
 
 on:
-  schedule:
-    # Check upstream after its automatic refresh.
-    - cron: "10,40 * * * *"
+  workflow_run:
+    workflows: ["Auto Generate Toffee Playlist"]
+    types: [completed]
   workflow_dispatch:
   push:
     paths:
@@ -20,6 +20,7 @@ concurrency:
 
 jobs:
   sync:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -35,15 +36,12 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx --yes wrangler@4 deploy
 
-      - name: Fetch latest source files from Monirul vai's repository
+      - name: Validate freshly generated Toffee files
         shell: bash
         run: |
           set -euo pipefail
-          git remote add upstream https://github.com/sm-monirulislam/Toffee-Auto-Update.git
-          git fetch upstream main
-          git checkout upstream/main -- toffee_playlist.m3u toffee_data.json
-
-          # Validate upstream files before generating or publishing anything.
+          test -s toffee_playlist.m3u
+          test -s toffee_data.json
           grep -q '^#EXTM3U' toffee_playlist.m3u
           python -m json.tool toffee_data.json >/dev/null
           grep -q '"status"[[:space:]]*:[[:space:]]*"success"' toffee_data.json
