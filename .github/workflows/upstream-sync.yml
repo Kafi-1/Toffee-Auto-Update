@@ -136,6 +136,21 @@ jobs:
           print(f"Generated {len(channels)} IPTV entries.")
           PY
 
+      - name: Publish generated files to Cloudflare KV
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${CLOUDFLARE_API_TOKEN:-}" || -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]]; then
+            echo "::error::Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in GitHub Actions secrets."
+            exit 1
+          fi
+          npx --yes wrangler@4 kv key put index.json --path=index.json --namespace-id=537b655ecce94476ad6965490f205b3c --remote
+          npx --yes wrangler@4 kv key put playlists.m3u --path=playlists.m3u --namespace-id=537b655ecce94476ad6965490f205b3c --remote
+          npx --yes wrangler@4 deploy
+
       - name: Commit all refreshed source and generated files
         shell: bash
         run: |
