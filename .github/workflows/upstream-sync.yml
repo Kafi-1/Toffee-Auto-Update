@@ -1,8 +1,14 @@
 name: Sync Toffee source files and regenerate playlist
 
 on:
+  # A config change also starts a complete sync immediately.
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/upstream-sync.yml"
+      - "worker.js"
+      - "wrangler.toml"
   # Upstream publishes fresh Toffee links roughly every 30 minutes.
-  # Run shortly after its update cycle.
   schedule:
     - cron: "10,40 * * * *"
   workflow_dispatch:
@@ -25,18 +31,18 @@ jobs:
           ref: main
           fetch-depth: 0
 
-      - name: Fetch latest auto-generated Toffee source
+      - name: Fetch one consistent upstream snapshot
         shell: bash
         run: |
           set -euo pipefail
-          curl -fLsS --retry 3 --retry-delay 5 \
-            https://raw.githubusercontent.com/sm-monirulislam/Toffee-Auto-Update/main/toffee_playlist.m3u \
-            -o toffee_playlist.m3u
-          curl -fLsS --retry 3 --retry-delay 5 \
-            https://raw.githubusercontent.com/sm-monirulislam/Toffee-Auto-Update/main/toffee_data.json \
-            -o toffee_data.json
+          git remote add upstream https://github.com/sm-monirulislam/Toffee-Auto-Update.git
+          git fetch --no-tags --depth=1 upstream main
+          UPSTREAM_SHA="$(git rev-parse FETCH_HEAD)"
+          git show "$UPSTREAM_SHA:toffee_playlist.m3u" > toffee_playlist.m3u
+          git show "$UPSTREAM_SHA:toffee_data.json" > toffee_data.json
           test -s toffee_playlist.m3u
           test -s toffee_data.json
+          echo "Pinned upstream source commit: $UPSTREAM_SHA"
 
       - name: Deploy Worker
         env:
@@ -180,9 +186,38 @@ jobs:
             echo "::error::Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in GitHub Actions secrets."
             exit 1
           fi
-          npx --yes wrangler@4 kv key put index.json --path=index.json --namespace-id=537b655ecce94476ad6965490f205b3c --remote
+          # Publish the playlist first and its JSON index last.
           npx --yes wrangler@4 kv key put playlists.m3u --path=playlists.m3u --namespace-id=537b655ecce94476ad6965490f205b3c --remote
+          npx --yes wrangler@4 kv key put index.json --path=index.json --namespace-id=537b655ecce94476ad6965490f205b3c --remote
 
+      - name: Verify live Worker endpoints
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE="https://toffee-auto-update.kafiabdullahall60.workers.dev"
+          for attempt in $(seq 1 12); do
+            if curl -fLsS "$BASE/index.json?verify=$GITHUB_RUN_ID" -o verify-index.json \
+              && curl -fLsS "$BASE/playlists.m3u?verify=$GITHUB_RUN_ID" -o verify-playlists.m3u; then
+              if python - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("verify-index.json").read_text(encoding="utf-8"))
+          playlist = Path("verify-playlists.m3u").read_text(encoding="utf-8")
+          assert data.get("status") == "success"
+          assert int(data.get("count", 0)) > 0
+          assert playlist.startswith("#EXTM3U")
+          assert playlist.count("#EXTINF:") == int(data["count"])
+          print(f"Live Worker verified: {data['count']} channels.")
+          PY
+              then
+                exit 0
+              fi
+            fi
+            echo "Waiting for KV propagation (attempt $attempt/12)..."
+            sleep 5
+          done
+          echo "::error::Live Worker verification failed."
+          exit 1
       - name: Commit all refreshed source and generated files
         shell: bash
         run: |
