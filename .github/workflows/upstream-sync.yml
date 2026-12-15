@@ -50,7 +50,8 @@ jobs:
           import json
           import re
           from pathlib import Path
-          from urllib.parse import urlparse
+          from urllib.parse import urlparse, parse_qs
+          from datetime import datetime, timezone
 
           SOURCE = Path("toffee_playlist.m3u")
           DATA = json.loads(Path("toffee_data.json").read_text(encoding="utf-8"))
@@ -87,6 +88,16 @@ jobs:
               if parsed.scheme != "https" or not parsed.netloc:
                   raise SystemExit(f"Rejected invalid/non-HTTPS stream URL for {pending['name']}")
 
+              # Toffee signed URLs expire. Never publish a dead stream link.
+              token = parse_qs(parsed.query).get("edge-cache-token", [""])[0]
+              expiry_match = re.search(r"(?:^|~)Expires=(\\d+)", token)
+              if expiry_match:
+                  expires_at = int(expiry_match.group(1))
+                  if expires_at <= int(datetime.now(timezone.utc).timestamp()) + 120:
+                      print(f"Skipping expired/near-expiry stream: {pending['name']}")
+                      pending = None
+                      continue
+
               base = re.sub(r"[^a-z0-9]+", "-", pending["name"].casefold()).strip("-")
               base = base or f"channel-{len(channels)+1}"
               slug, suffix = base, 2
@@ -106,7 +117,7 @@ jobs:
               pending = None
 
           if not channels:
-              raise SystemExit("No channels parsed; refusing to publish empty playlists")
+              raise SystemExit("No playable channels found; source links may be expired. Refusing to publish.")
 
           playlist = ["#EXTM3U"]
           for item in channels:
@@ -117,6 +128,14 @@ jobs:
                   attrs.append(f'group-title="{item["group"]}"')
               attr_text = (" " + " ".join(attrs)) if attrs else ""
               playlist.append(f'#EXTINF:-1{attr_text},{item["name"]}')
+              # VLC-compatible user-agent hint. Apps should prefer headers in index.json.
+              user_agent = item["headers"].get("user-agent")
+              if user_agent:
+                  playlist.append("#EXTVLCOPT:http-user-agent=" + user_agent)
+              playlist.append("#EXTHTTP:" + json.dumps({
+                  key: value for key, value in item["headers"].items()
+                  if value and str(value).lower() != "null" and key.lower() not in ("host", "accept-encoding")
+              }, separators=(",", ":")))
               playlist.append(item["public_url"])
 
           Path("playlists.m3u").write_text("\n".join(playlist) + "\n", encoding="utf-8")
