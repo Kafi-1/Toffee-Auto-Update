@@ -96,7 +96,7 @@ jobs:
 
               # Toffee signed URLs expire. Never publish a dead stream link.
               token = parse_qs(parsed.query).get("edge-cache-token", [""])[0]
-              expiry_match = re.search(r"(?:^|~)Expires=(\\d+)", token)
+              expiry_match = re.search(r"(?:^|~)Expires=(\d+)", token)
               if expiry_match:
                   expires_at = int(expiry_match.group(1))
                   if expires_at <= int(datetime.now(timezone.utc).timestamp()) + 120:
