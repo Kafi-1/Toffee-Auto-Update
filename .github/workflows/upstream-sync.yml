@@ -1,8 +1,8 @@
-name: Sync Toffee playlist from upstream
+name: Sync Toffee source files from upstream
 
 on:
   schedule:
-    # Upstream bot runs at :00 and :30; sync after it finishes.
+    # Check Monirul vai's repository every 30 minutes.
     - cron: "10,40 * * * *"
   workflow_dispatch:
   push:
@@ -21,135 +21,39 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Checkout repository
+      - name: Checkout my repository
         uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 0
 
-      - name: Pull original files from Monirul vai upstream
+      - name: Fetch latest files from Monirul vai's repository
         shell: bash
         run: |
           set -euo pipefail
           git remote add upstream https://github.com/sm-monirulislam/Toffee-Auto-Update.git
           git fetch upstream main
           git checkout upstream/main -- toffee_playlist.m3u toffee_data.json
-          python -m json.tool toffee_data.json >/dev/null
+
+          # Validate both files before committing them.
           grep -q '^#EXTM3U' toffee_playlist.m3u
+          python -m json.tool toffee_data.json >/dev/null
           grep -q '"status"[[:space:]]*:[[:space:]]*"success"' toffee_data.json
-      - name: Generate IPTV playlist, HLS routes and index
-        shell: bash
-        run: |
-          set -euo pipefail
-          python <<'PY'
-          import json
-          import re
-          from pathlib import Path
-          from urllib.parse import urlparse
 
-          SOURCE = Path("toffee_playlist.m3u")
-          DATA = json.loads(Path("toffee_data.json").read_text(encoding="utf-8"))
-          BASE = "https://coffe.kafi-tv.xyz.ci"
-
-          # Match the structured JSON metadata by exact channel name.
-          json_channels = {}
-          for channel in DATA.get("response", []):
-              if isinstance(channel, dict) and channel.get("name"):
-                  json_channels[channel["name"].strip().casefold()] = channel
-
-          lines = [line.strip() for line in SOURCE.read_text(encoding="utf-8").splitlines()]
-          channels, used = [], set()
-          pending = None
-
-          for line in lines:
-              if line.startswith("#EXTINF:"):
-                  name_match = re.search(r",([^,]+)$", line)
-                  name = name_match.group(1).strip() if name_match else "Unknown Channel"
-                  group_match = re.search(r'group-title="([^"]*)"', line)
-                  logo_match = re.search(r'tvg-logo="([^"]*)"', line)
-                  pending = {
-                      "name": name,
-                      "group": group_match.group(1) if group_match else "",
-                      "logo": logo_match.group(1) if logo_match else ""
-                  }
-                  continue
-
-              if not line or line.startswith("#") or not pending:
-                  continue
-              if not line.lower().startswith(("https://", "http://")):
-                  continue
-
-              parsed = urlparse(line)
-              if parsed.scheme != "https" or not parsed.netloc:
-                  raise SystemExit(f"Rejected invalid/non-HTTPS stream URL for {pending['name']}")
-
-              base = re.sub(r"[^a-z0-9]+", "-", pending["name"].casefold()).strip("-")
-              base = base or f"channel-{len(channels)+1}"
-              slug, suffix = base, 2
-              while slug in used:
-                  slug, suffix = f"{base}-{suffix}", suffix + 1
-              used.add(slug)
-
-              metadata = json_channels.get(pending["name"].casefold(), {})
-              headers = metadata.get("headers", {}) if isinstance(metadata, dict) else {}
-              item = {
-                  **pending,
-                  "id": slug,
-                  "url": line,
-                  "public_url": line,
-                  "headers": headers if isinstance(headers, dict) else {}
-              }
-              channels.append(item)
-
-              pending = None
-
-          if not channels:
-              raise SystemExit("No channels parsed; refusing to publish empty playlists")
-
-          # Direct signed Toffee URLs are copied from the upstream bot after its 30-minute refresh.
-          playlist = ["#EXTM3U"]
-          for item in channels:
-              attrs = []
-              if item["logo"]:
-                  attrs.append(f'tvg-logo="{item["logo"]}"')
-              if item["group"]:
-                  attrs.append(f'group-title="{item["group"]}"')
-              attr_text = (" " + " ".join(attrs)) if attrs else ""
-              playlist.append(f'#EXTINF:-1{attr_text},{item["name"]}')
-              playlist.append(item["public_url"])
-          Path("playlists.m3u").write_text("\n".join(playlist) + "\n", encoding="utf-8")
-
-          index = {
-              "status": "success",
-              "source": "sm-monirulislam/Toffee-Auto-Update",
-              "source_updated": DATA.get("Last_update"),
-              "count": len(channels),
-              "playlist": f"{BASE}/playlists.m3u",
-              "channels": channels
-          }
-          Path("index.json").write_text(
-              json.dumps(index, ensure_ascii=False, indent=2) + "\n",
-              encoding="utf-8"
-          )
-
-          # Validate that every generated channel points to a live HTTPS source URL.
-          assert len(channels) > 0
-          assert all(x["public_url"].startswith("https://") for x in channels)
-          print(f"Generated {len(channels)} IPTV entries with refreshed upstream stream URLs.")
-          PY
-
-      - name: Commit and push generated files
+      - name: Commit updated source files
         shell: bash
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- toffee_playlist.m3u toffee_data.json playlists.m3u index.json
+          git add -- toffee_playlist.m3u toffee_data.json
+
           if git diff --cached --quiet; then
-            echo "No upstream changes; generated outputs are already current."
+            echo "No changes in upstream source files."
             exit 0
           fi
-          git commit -m "Sync upstream Toffee streams and regenerate playlist"
+
+          git commit -m "Sync Toffee source files from upstream"
           git fetch origin main
           git rebase origin/main
           git push origin HEAD:main
