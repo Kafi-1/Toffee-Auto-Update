@@ -27,7 +27,9 @@ export default {
       return reply("Method Not Allowed", 405, "text/plain; charset=utf-8", { Allow: "GET, HEAD, OPTIONS" });
     }
 
-    const route = FILES[url.pathname.replace(/\\/+$/, "") || "/"];
+    let path = url.pathname;
+    while (path.length > 1 && path.endsWith("/")) path = path.slice(0, -1);
+    const route = FILES[path || "/"];
     if (!route) return reply("Not Found", 404, "text/plain; charset=utf-8");
 
     if (route.health) {
