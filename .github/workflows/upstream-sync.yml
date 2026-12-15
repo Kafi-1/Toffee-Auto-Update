@@ -218,6 +218,34 @@ jobs:
           done
           echo "::error::Live Worker verification failed."
           exit 1
+
+      - name: Check custom playlist hostname
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE="https://coffe.kafi-tv.xyz.ci"
+          if curl -fLsS --max-time 15 "$BASE/index.json?verify=$GITHUB_RUN_ID" -o custom-index.json \
+            && curl -fLsS --max-time 15 "$BASE/playlists.m3u?verify=$GITHUB_RUN_ID" -o custom-playlists.m3u; then
+            if python - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("custom-index.json").read_text(encoding="utf-8"))
+          playlist = Path("custom-playlists.m3u").read_text(encoding="utf-8")
+          assert data.get("status") == "success"
+          assert int(data.get("count", 0)) > 0
+          assert playlist.startswith("#EXTM3U")
+          assert playlist.count("#EXTINF:") == int(data["count"])
+          print(f"Custom hostname verified: {data['count']} channels.")
+          PY
+            then
+              echo "Custom hostname is serving the published playlist."
+            else
+              echo "::warning::Custom hostname responded, but its data did not match the Worker output."
+            fi
+          else
+            echo "::warning::Custom hostname could not be reached; workers.dev remains verified."
+          fi
+
       - name: Commit all refreshed source and generated files
         shell: bash
         run: |
