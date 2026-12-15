@@ -8,6 +8,8 @@ on:
   push:
     paths:
       - ".github/workflows/upstream-sync.yml"
+      - "worker.js"
+      - "wrangler.toml"
 
 permissions:
   contents: write
