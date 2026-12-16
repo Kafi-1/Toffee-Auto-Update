@@ -10,7 +10,7 @@ on:
       - "wrangler.toml"
   # Upstream publishes fresh Toffee links roughly every 30 minutes.
   schedule:
-    - cron: "10,40 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -32,25 +32,36 @@ jobs:
           fetch-depth: 0
 
       - name: Fetch one consistent upstream snapshot
+        id: source
         shell: bash
         run: |
           set -euo pipefail
           git remote add upstream https://github.com/sm-monirulislam/Toffee-Auto-Update.git
           git fetch --no-tags --depth=1 upstream main
+          PREVIOUS_SHA="$(cat upstream.sha 2>/dev/null || true)"
           UPSTREAM_SHA="$(git rev-parse FETCH_HEAD)"
           git show "$UPSTREAM_SHA:toffee_playlist.m3u" > toffee_playlist.m3u
           git show "$UPSTREAM_SHA:toffee_data.json" > toffee_data.json
           test -s toffee_playlist.m3u
           test -s toffee_data.json
+          echo "$UPSTREAM_SHA" > upstream.sha
+          if [[ "$UPSTREAM_SHA" != "$PREVIOUS_SHA" || "$GITHUB_EVENT_NAME" != "schedule" ]]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Upstream commit unchanged; skipping deploy and publish."
+          fi
           echo "Pinned upstream source commit: $UPSTREAM_SHA"
 
       - name: Deploy Worker
+        if: steps.source.outputs.changed == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx --yes wrangler@4 deploy
 
       - name: Validate freshly generated Toffee files
+        if: steps.source.outputs.changed == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -61,6 +72,7 @@ jobs:
           grep -q '"status"[[:space:]]*:[[:space:]]*"success"' toffee_data.json
 
       - name: Regenerate playlists.m3u and index.json
+        if: steps.source.outputs.changed == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -176,6 +188,7 @@ jobs:
           PY
 
       - name: Publish generated files to Cloudflare KV
+        if: steps.source.outputs.changed == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -191,6 +204,7 @@ jobs:
           npx --yes wrangler@4 kv key put index.json --path=index.json --namespace-id=537b655ecce94476ad6965490f205b3c --remote
 
       - name: Verify live Worker endpoints
+        if: steps.source.outputs.changed == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -220,6 +234,7 @@ jobs:
           exit 1
 
       - name: Check custom playlist hostname
+        if: steps.source.outputs.changed == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -247,12 +262,13 @@ jobs:
           fi
 
       - name: Commit all refreshed source and generated files
+        if: steps.source.outputs.changed == 'true'
         shell: bash
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- toffee_playlist.m3u toffee_data.json playlists.m3u index.json
+          git add -- toffee_playlist.m3u toffee_data.json playlists.m3u index.json upstream.sha
 
           if git diff --cached --quiet; then
             echo "No upstream changes; all four files are already current."
