@@ -1,101 +1,110 @@
-<h1 align="center">
-  <br>
-  <a href="https://play.google.com/store/apps/details?id=com.banglalink.toffee"><img src="https://raw.githubusercontent.com/sm-monirulislam/Toffee-Auto-Update/main/image/toffee_logo.jpeg" alt=" Toffee " width="200"></a>
-</h1>
-
-<h2 align="center">A Script to trigger the GitHub Actions every day to update the Toffee App Channels Link and Cookie </h2>
+# Toffee Auto Update
 
 <p align="center">
-  <a href="https://www.python.org/">
-    <img src="https://img.shields.io/badge/Made_With-Python_3.12%2B-blue"
-         alt="Gitter">
-  
-  <a href="https://saythanks.io/to/monirulislam007@gmail.com">
-      <img src="https://img.shields.io/badge/Team_SM-%E2%98%BC-green.svg">
-  </a>
-  <a href="https://play.google.com/store/apps/details?id=com.banglalink.toffee">
-    <img src="https://img.shields.io/badge/App-Toffe_Live-purple">
-  </a>
-  </a>
-  <a href="https://gitter.im/amitmerchant1990/electron-markdownify"><img src="https://img.shields.io/badge/Made%20in-Bangladesh_🇧🇩-green?colorA=%23ff0000&colorB=%23017e40&style=flat-square"></a>
+  <img src="https://raw.githubusercontent.com/Kafi-1/Toffee-Auto-Update/main/image/toffee_logo.jpeg" alt="Toffee logo" width="150">
 </p>
 
-<h1 align="center">
- <a href="https://play.google.com/store/apps/details?id=com.banglalink.toffee"><img src="https://raw.githubusercontent.com/sm-monirulislam/Toffee-Auto-Update/main/image/banner.jpeg"></a>
-</h1>
+<h3 align="center">Automated Toffee playlist and channel-data updates</h3>
 
-# 📒Introdicton 
-* [Toffee](https://play.google.com/store/apps/details?id=com.banglalink.toffee) Live is the number 1 entertainment app in Bangladesh, boasting over 10 million downloads on the Google Play Store.
+<p align="center">
+  A GitHub Actions and Cloudflare-powered project that publishes updated playlist data for compatible media players and applications.
+</p>
 
+<p align="center">
+  <a href="https://github.com/Kafi-1/Toffee-Auto-Update"><img src="https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github" alt="GitHub repository"></a>
+  <a href="https://kafi.dev.bd"><img src="https://img.shields.io/badge/Developer-KaFi-176B45?style=for-the-badge" alt="KaFi"></a>
+  <img src="https://img.shields.io/badge/Made%20in-Bangladesh-006A4E?style=for-the-badge" alt="Made in Bangladesh">
+</p>
 
-# 💥Key Features
+---
 
-* All The Channel Links and Cookies Are Updated Every 4 houre
-* Premium Channels Are Also Working
-* Contains Link With Headers (Host, Cookie)
-* In JSON Format
-* You Can Easily Use This on a Website or in an App for Restreaming TV Channels
+## Overview
 
+**Toffee Auto Update** automates the publishing of Toffee channel playlist data. The project is designed to keep the playlist and JSON data endpoints updated through an automated workflow, so supported players and applications can use a consistent source.
 
-# 🎬How To Play
-**📱Android Phone and Android TV**
-* Use Network Stream Player [Download](https://play.google.com/store/apps/details?id=com.genuine.leone)
-* Use OTT Navigator [Download](https://d.apkpure.com/b/APK/studio.scillarium.ottnavigator?version=latest) 
-* Add This PlayList [Playlist Link](https://coffe.kafi-tv.xyz.ci/playlists.m3u)
+## Live endpoints
 
-*  Enjoy 😊
+| Resource | URL |
+|---|---|
+| M3U playlist | [playlists.m3u](https://coffe.kafi-tv.xyz.ci/playlists.m3u) |
+| JSON channel data | [index.json](https://coffe.kafi-tv.xyz.ci/index.json) |
 
-**🖥️ This Use json Web And App**
-* Add This PlayList [Playlist Link](https://raw.githubusercontent.com/sm-monirulislam/Toffee-Auto-Update/refs/heads/main/toffee_data.json)
+Use the M3U endpoint in an IPTV/media player that supports network playlists. Developers can use the JSON endpoint in compatible websites or applications.
 
-*  Enjoy 🫡
+## Features
 
-<h1 align="center">
- <a href="#"><img src="https://raw.githubusercontent.com/sm-monirulislam/Toffee-Auto-Update/main/image/ns_player.jpg"></a>
-</h1>
-<h1 align="center">
- <a href="#"><img src="https://raw.githubusercontent.com/sm-monirulislam/Toffee-Auto-Update/main/image/ott_view.jpg"></a>
-</h1>
+- Automated playlist-data update workflow.
+- M3U playlist endpoint for compatible media players.
+- JSON endpoint for application and web integrations.
+- Hosted public endpoints for convenient access.
+- GitHub-based project workflow; no separate VPS is required for the repository automation.
 
+## How to use
 
-# 🛡️ Credits
+### Android phones and Android TV
 
-[![Typing SVG](https://readme-typing-svg.demolab.com?font=Fira+Code&pause=100&color=FF2C10&background=00000000&width=400&lines=Created+By+Abdullah+Al+KaFi)](https://git.io/typing-svg)
+1. Install a media player that supports network M3U playlists.
+2. Open the player's option to add a playlist by URL.
+3. Paste the endpoint below:
 
+```text
+https://coffe.kafi-tv.xyz.ci/playlists.m3u
+```
 
-# 📝Note
-* The following code is for educational purposes only. It demonstrates how to authenticate and stream IPTV. Do not use it for any illegal or harmful activities. If the code affects the revenue of the IPTV owners, please let me  and I will delete it.
-* Please give me proper credit if you share this content. Otherwise, I will take it down.
-* The codes of the repo are encrypted to ensure security. Please refrain from trying to run or deploy them 
-* Due to geo-restriction, the IPTV content is only available in Bangladesh.
+4. Save or refresh the playlist in your player.
 
+### Websites and applications
 
+For integrations that support the project's JSON structure, use:
 
+```text
+https://coffe.kafi-tv.xyz.ci/index.json
+```
 
-## CONNECT WITH US :
+Your application must support the data format and any playback requirements of the source streams.
 
+## Project technology
 
-[![Instagram](https://img.shields.io/badge/WEBSITE-VISIT-yellow?style=for-the-badge&logo=blogger)](https://sm-monirul.top)
-[![Instagram](https://img.shields.io/badge/TELEGRAM-CHANNEL-red?style=for-the-badge&logo=telegram)](https://t.me/monirul_Islam_SM)
+- **GitHub Actions** — workflow automation.
+- **Cloudflare Workers / KV** — playlist delivery and supporting data.
+- **M3U and JSON** — published playlist and channel-data formats.
 
-#### 👤 Project Maintainer
-**Abdullah Al KaFi**  
-Maintained with ❤️ in Bangladesh 🇧🇩
+## Developer & maintainer
 
+<p align="center">
+  <strong>Abdullah Al KaFi</strong><br>
+  Student · Developer · Tech Enthusiast
+</p>
 
-#### ℹ️ Project Info
-- 🔄 Auto Updated via GitHub Actions  
-- 📺 Live TV Playlist Support  
-- 🐍 Powered by Python  
-- 🇧🇩 Made in Bangladesh
+<p align="center">
+  <a href="https://kafi.dev.bd">Portfolio</a> ·
+  <a href="https://github.com/Kafi-1">GitHub</a> ·
+  <a href="mailto:me@kafi.dev.bd">Email</a>
+</p>
 
+### Websites & projects
 
-<a href="#">
-  <img 
-    title="Abdullah Al KaFi"
-    src="https://img.shields.io/badge/Abdullah%20Al%20KaFi-purple?style=for-the-badge&logo=github"
-    alt="Abdullah Al KaFi"
-  >
-</a>
+| Project | Website |
+|---|---|
+| KaFi Portfolio | [kafi.dev.bd](https://kafi.dev.bd) |
+| KaFi TV | [kafi.store.cv](https://kafi.store.cv) |
+| Hafezy Quran | [hafezyquran.xyz](https://hafezyquran.xyz) |
+| Chilmari E Shop | [chilmarieshop.top](https://chilmarieshop.top) |
+| Chip Mine | [chipmine.new.tg](https://chipmine.new.tg) |
+| Birthday Box | [birthdaybox.xyz.ci](https://birthdaybox.xyz.ci) |
 
-## Thanks For Using This Tool <span style="font-size:45px;">😘</span> <span style="font-size:45px;">😍</span>
+---
+
+## Important notice
+
+This repository is provided for educational and technical demonstration purposes. Toffee and its content are the property of their respective owners. This project is not affiliated with, endorsed by, or officially connected to Toffee or Banglalink.
+
+Availability of channels and streams may depend on regional restrictions, source availability, and the policies of the respective content providers. Use the endpoints only where you have the right and permission to access the content. The maintainer does not host or claim ownership of third-party content.
+
+## Support
+
+For project-related questions or issues, use the repository's [GitHub Issues](https://github.com/Kafi-1/Toffee-Auto-Update/issues).
+
+<p align="center">
+  <sub>Maintained by <a href="https://kafi.dev.bd">Abdullah Al KaFi</a> · Bangladesh 🇧🇩</sub>
+</p>
