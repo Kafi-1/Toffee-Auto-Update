@@ -1,14 +1,15 @@
-# Toffee Auto Update
-
+<!-- Animated header -->
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Kafi-1/Toffee-Auto-Update/main/image/toffee_logo.jpeg" alt="Toffee logo" width="150">
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:123D2A,50:176B45,100:C6A15B&height=190&section=header&text=Toffee%20Auto%20Update&fontSize=38&fontColor=FFF8E8&animation=fadeIn&fontAlignY=38&desc=Automated%20Playlist%20Delivery&descAlignY=58&descSize=16" width="100%" alt="Toffee Auto Update animated header">
 </p>
 
-<h3 align="center">Automated Toffee playlist and channel-data updates</h3>
-
 <p align="center">
-  A GitHub Actions and Cloudflare-powered project that publishes updated playlist data for compatible media players and applications.
+  <img src="https://raw.githubusercontent.com/Kafi-1/Toffee-Auto-Update/main/image/toffee_logo.jpeg" alt="Toffee logo" width="125">
 </p>
+
+<h3 align="center">
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=500&size=18&pause=1200&color=176B45&center=true&vCenter=true&width=650&lines=Automated+Toffee+playlist+updates;M3U+%2B+JSON+delivery;Powered+by+GitHub+Actions+%26+Cloudflare" alt="Animated project description">
+</h3>
 
 <p align="center">
   <a href="https://github.com/Kafi-1/Toffee-Auto-Update"><img src="https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github" alt="GitHub repository"></a>
@@ -16,11 +17,17 @@
   <img src="https://img.shields.io/badge/Made%20in-Bangladesh-006A4E?style=for-the-badge" alt="Made in Bangladesh">
 </p>
 
+<p align="center">
+  <img src="https://img.shields.io/github/last-commit/Kafi-1/Toffee-Auto-Update?style=flat-square&color=176B45" alt="Last commit">
+  <img src="https://img.shields.io/github/repo-size/Kafi-1/Toffee-Auto-Update?style=flat-square&color=C6A15B" alt="Repository size">
+  <img src="https://img.shields.io/github/license/Kafi-1/Toffee-Auto-Update?style=flat-square" alt="License">
+</p>
+
 ---
 
 ## Overview
 
-**Toffee Auto Update** automates the publishing of Toffee channel playlist data. The project is designed to keep the playlist and JSON data endpoints updated through an automated workflow, so supported players and applications can use a consistent source.
+**Toffee Auto Update** automates the publishing of Toffee channel playlist data. The project is designed to keep playlist and JSON data endpoints updated through an automated workflow, so supported players and applications can use a consistent source.
 
 ## Live endpoints
 
@@ -65,6 +72,13 @@ Your application must support the data format and any playback requirements of t
 
 ## Project technology
 
+<p align="center">
+  <img src="https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white" alt="GitHub Actions">
+  <img src="https://img.shields.io/badge/Cloudflare-F38020?style=for-the-badge&logo=cloudflare&logoColor=white" alt="Cloudflare">
+  <img src="https://img.shields.io/badge/M3U-Playlist-176B45?style=for-the-badge" alt="M3U">
+  <img src="https://img.shields.io/badge/JSON-Data-C6A15B?style=for-the-badge" alt="JSON">
+</p>
+
 - **GitHub Actions** — workflow automation.
 - **Cloudflare Workers / KV** — playlist delivery and supporting data.
 - **M3U and JSON** — published playlist and channel-data formats.
@@ -72,8 +86,7 @@ Your application must support the data format and any playback requirements of t
 ## Developer & maintainer
 
 <p align="center">
-  <strong>Abdullah Al KaFi</strong><br>
-  Student · Developer · Tech Enthusiast
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=24&pause=1600&color=176B45&center=true&vCenter=true&width=520&lines=Abdullah+Al+KaFi;Student+%E2%80%A2+Developer+%E2%80%A2+Tech+Enthusiast" alt="Animated developer identity">
 </p>
 
 <p align="center">
@@ -106,5 +119,6 @@ Availability of channels and streams may depend on regional restrictions, source
 For project-related questions or issues, use the repository's [GitHub Issues](https://github.com/Kafi-1/Toffee-Auto-Update/issues).
 
 <p align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:C6A15B,50:176B45,100:123D2A&height=110&section=footer" width="100%" alt="Decorative animated footer">
   <sub>Maintained by <a href="https://kafi.dev.bd">Abdullah Al KaFi</a> · Bangladesh 🇧🇩</sub>
 </p>
