@@ -60,7 +60,7 @@
 
 # 🛡️ Credits
 
-[![Typing SVG](https://readme-typing-svg.demolab.com?font=Fira+Code&pause=100&color=FF2C10&background=00000000&width=400&lines=Created+By+KaFi+Abdullah+Al+KaFi)](https://git.io/typing-svg)
+[![Typing SVG](https://readme-typing-svg.demolab.com?font=Fira+Code&pause=100&color=FF2C10&background=00000000&width=400&lines=Created+By+Abdullah+Al+KaFi)](https://git.io/typing-svg)
 
 
 # 📝Note
@@ -79,7 +79,7 @@
 [![Instagram](https://img.shields.io/badge/TELEGRAM-CHANNEL-red?style=for-the-badge&logo=telegram)](https://t.me/monirul_Islam_SM)
 
 #### 👤 Project Maintainer
-**KaFi Abdullah Al KaFi**  
+**Abdullah Al KaFi**  
 Maintained with ❤️ in Bangladesh 🇧🇩
 
 
@@ -92,9 +92,9 @@ Maintained with ❤️ in Bangladesh 🇧🇩
 
 <a href="#">
   <img 
-    title="KaFi Abdullah Al KaFi"
-    src="https://img.shields.io/badge/KaFi%20Abdullah%20Al%20KaFi-purple?style=for-the-badge&logo=github"
-    alt="KaFi Abdullah Al KaFi"
+    title="Abdullah Al KaFi"
+    src="https://img.shields.io/badge/Abdullah%20Al%20KaFi-purple?style=for-the-badge&logo=github"
+    alt="Abdullah Al KaFi"
   >
 </a>
 
