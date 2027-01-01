@@ -2,7 +2,7 @@
   "status": "success",
   "source": "sm-monirulislam/Toffee-Auto-Update",
   "source_updated": "2027-01-01",
-  "count": 76,
+  "count": 77,
   "playlist": "https://coffe.kafi-tv.xyz.ci/playlists.m3u",
   "channels": [
     {
@@ -1068,6 +1068,16 @@
         "client-api-header": "null",
         "accept-encoding": "gzip"
       }
+    },
+    {
+      "name": "SAMI TV",
+      "group": "Bangladesh",
+      "logo": "https://iptvlive.stream/logos/204-2-512.webp",
+      "id": "sami-tv",
+      "url": "https://bdix.ottking.top:8082/Sami-TV-Web/index.m3u8",
+      "public_url": "https://bdix.ottking.top:8082/Sami-TV-Web/index.m3u8",
+      "headers": {},
+      "source": "external"
     }
   ]
 }
