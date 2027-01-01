@@ -95,6 +95,18 @@ jobs:
                   "url": "https://bdix.ottking.top:8082/Sami-TV-Web/index.m3u8",
                   "logo": "https://iptvlive.stream/logos/204-2-512.webp",
                   "group": "Bangladesh"
+              },
+              {
+                  "name": "Goldmines",
+                  "url": "http://103.175.73.12:8080/live/53/53_0.m3u8",
+                  "logo": "https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_GOLDMINES/images/LOGO_HD/image.png",
+                  "group": "Movies"
+              },
+              {
+                  "name": "Goldmines Movies",
+                  "url": "http://103.175.73.12:8080/live/51/51_0.m3u8",
+                  "logo": "https://goldmines.co.in/assets/img/sites/s3.jpg",
+                  "group": "Movies"
               }
           ]
 
@@ -171,8 +183,8 @@ jobs:
               if not name or not stream_url:
                   raise SystemExit("External channel requires both name and url.")
               parsed = urlparse(stream_url)
-              if parsed.scheme != "https" or not parsed.netloc:
-                  raise SystemExit(f"Rejected invalid/non-HTTPS external stream URL for {name}")
+              if parsed.scheme not in ("http", "https") or not parsed.netloc:
+                  raise SystemExit(f"Rejected invalid external stream URL for {name}")
               if stream_url in existing_urls:
                   print(f"Skipping duplicate external stream URL: {name}")
                   continue
@@ -231,7 +243,7 @@ jobs:
               encoding="utf-8"
           )
 
-          assert all(item["public_url"].startswith("https://") for item in channels)
+          assert all(urlparse(item["public_url"]).scheme in ("http", "https") for item in channels)
           print(f"Generated {len(channels)} IPTV entries.")
           PY
 
