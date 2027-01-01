@@ -87,6 +87,10 @@ jobs:
           DATA = json.loads(Path("toffee_data.json").read_text(encoding="utf-8"))
           BASE = "https://coffe.kafi-tv.xyz.ci"
 
+          # Manually maintained channels are merged into both generated outputs.
+          # Add entries here as {name, url, logo, group}; Toffee never refreshes these URLs.
+          EXTERNAL_CHANNELS = []
+
           json_channels = {}
           for channel in DATA.get("response", []):
               if isinstance(channel, dict) and channel.get("name"):
@@ -145,6 +149,43 @@ jobs:
                   "headers": headers if isinstance(headers, dict) else {}
               })
               pending = None
+
+          # Merge manually supplied channels after the Toffee channels.
+          # Their URLs and metadata remain unchanged on every scheduled regeneration.
+          existing_urls = {item["public_url"].strip() for item in channels}
+          for external in EXTERNAL_CHANNELS:
+              if not isinstance(external, dict):
+                  raise SystemExit("Invalid external channel entry; expected an object.")
+              name = str(external.get("name", "")).strip()
+              stream_url = str(external.get("url", "")).strip()
+              logo = str(external.get("logo", "")).strip()
+              group = str(external.get("group", "External")).strip()
+              headers = external.get("headers", {})
+              if not name or not stream_url:
+                  raise SystemExit("External channel requires both name and url.")
+              parsed = urlparse(stream_url)
+              if parsed.scheme != "https" or not parsed.netloc:
+                  raise SystemExit(f"Rejected invalid/non-HTTPS external stream URL for {name}")
+              if stream_url in existing_urls:
+                  print(f"Skipping duplicate external stream URL: {name}")
+                  continue
+              base = re.sub(r"[^a-z0-9]+", "-", name.casefold()).strip("-")
+              base = base or f"external-channel-{len(channels)+1}"
+              slug, suffix = base, 2
+              while slug in used:
+                  slug, suffix = f"{base}-{suffix}", suffix + 1
+              used.add(slug)
+              existing_urls.add(stream_url)
+              channels.append({
+                  "name": name,
+                  "group": group,
+                  "logo": logo,
+                  "id": slug,
+                  "url": stream_url,
+                  "public_url": stream_url,
+                  "headers": headers if isinstance(headers, dict) else {},
+                  "source": "external"
+              })
 
           if not channels:
               raise SystemExit("No playable channels found; source links may be expired. Refusing to publish.")
