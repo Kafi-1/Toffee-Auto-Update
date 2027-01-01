@@ -2,7 +2,7 @@
   "status": "success",
   "source": "sm-monirulislam/Toffee-Auto-Update",
   "source_updated": "2027-01-01",
-  "count": 80,
+  "count": 81,
   "playlist": "https://coffe.kafi-tv.xyz.ci/playlists.m3u",
   "channels": [
     {
@@ -1106,6 +1106,16 @@
       "id": "sony-max-hd-2",
       "url": "http://rgkkw.live:80/live/1Aoen7elp5/IgMJ60tmAa/151.ts",
       "public_url": "http://rgkkw.live:80/live/1Aoen7elp5/IgMJ60tmAa/151.ts",
+      "headers": {},
+      "source": "external"
+    },
+    {
+      "name": "Star Jalsha HD",
+      "group": "Bangla",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/e/ef/Star_Jalsha_logo_2023.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+      "id": "star-jalsha-hd",
+      "url": "https://da86m1sqpm3o0.cloudfront.net/28072023/smil:starjalsha.smil/chunklist_b1928000.m3u8",
+      "public_url": "https://da86m1sqpm3o0.cloudfront.net/28072023/smil:starjalsha.smil/chunklist_b1928000.m3u8",
       "headers": {},
       "source": "external"
     }
