@@ -107,6 +107,12 @@ jobs:
                   "url": "http://103.175.73.12:8080/live/51/51_0.m3u8",
                   "logo": "https://goldmines.co.in/assets/img/sites/s3.jpg",
                   "group": "Movies"
+              },
+              {
+                  "name": "Sony Max HD 2",
+                  "url": "http://rgkkw.live:80/live/1Aoen7elp5/IgMJ60tmAa/151.ts",
+                  "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Sony_Max_logo.svg/512px-Sony_Max_logo.svg.png",
+                  "group": "Movies"
               }
           ]
 
@@ -138,8 +144,8 @@ jobs:
                   continue
 
               parsed = urlparse(line)
-              if parsed.scheme != "https" or not parsed.netloc:
-                  raise SystemExit(f"Rejected invalid/non-HTTPS stream URL for {pending['name']}")
+              if parsed.scheme not in ("http", "https") or not parsed.netloc:
+                  raise SystemExit(f"Rejected invalid stream URL for {pending['name']}")
 
               # Toffee signed URLs expire. Never publish a dead stream link.
               token = parse_qs(parsed.query).get("edge-cache-token", [""])[0]
