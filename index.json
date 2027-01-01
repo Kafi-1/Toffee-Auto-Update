@@ -2,7 +2,7 @@
   "status": "success",
   "source": "sm-monirulislam/Toffee-Auto-Update",
   "source_updated": "2027-01-01",
-  "count": 77,
+  "count": 79,
   "playlist": "https://coffe.kafi-tv.xyz.ci/playlists.m3u",
   "channels": [
     {
@@ -1076,6 +1076,26 @@
       "id": "sami-tv",
       "url": "https://bdix.ottking.top:8082/Sami-TV-Web/index.m3u8",
       "public_url": "https://bdix.ottking.top:8082/Sami-TV-Web/index.m3u8",
+      "headers": {},
+      "source": "external"
+    },
+    {
+      "name": "Goldmines",
+      "group": "Movies",
+      "logo": "https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_GOLDMINES/images/LOGO_HD/image.png",
+      "id": "goldmines",
+      "url": "http://103.175.73.12:8080/live/53/53_0.m3u8",
+      "public_url": "http://103.175.73.12:8080/live/53/53_0.m3u8",
+      "headers": {},
+      "source": "external"
+    },
+    {
+      "name": "Goldmines Movies",
+      "group": "Movies",
+      "logo": "https://goldmines.co.in/assets/img/sites/s3.jpg",
+      "id": "goldmines-movies",
+      "url": "http://103.175.73.12:8080/live/51/51_0.m3u8",
+      "public_url": "http://103.175.73.12:8080/live/51/51_0.m3u8",
       "headers": {},
       "source": "external"
     }
