@@ -312,3 +312,6 @@ http://103.175.73.12:8080/live/53/53_0.m3u8
 #EXTINF:-1 tvg-logo="https://goldmines.co.in/assets/img/sites/s3.jpg" group-title="Movies",Goldmines Movies
 #EXTHTTP:{}
 http://103.175.73.12:8080/live/51/51_0.m3u8
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Sony_Max_logo.svg/512px-Sony_Max_logo.svg.png" group-title="Movies",Sony Max HD 2
+#EXTHTTP:{}
+http://rgkkw.live:80/live/1Aoen7elp5/IgMJ60tmAa/151.ts

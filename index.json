@@ -2,7 +2,7 @@
   "status": "success",
   "source": "sm-monirulislam/Toffee-Auto-Update",
   "source_updated": "2027-01-01",
-  "count": 79,
+  "count": 80,
   "playlist": "https://coffe.kafi-tv.xyz.ci/playlists.m3u",
   "channels": [
     {
@@ -1096,6 +1096,16 @@
       "id": "goldmines-movies",
       "url": "http://103.175.73.12:8080/live/51/51_0.m3u8",
       "public_url": "http://103.175.73.12:8080/live/51/51_0.m3u8",
+      "headers": {},
+      "source": "external"
+    },
+    {
+      "name": "Sony Max HD 2",
+      "group": "Movies",
+      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Sony_Max_logo.svg/512px-Sony_Max_logo.svg.png",
+      "id": "sony-max-hd-2",
+      "url": "http://rgkkw.live:80/live/1Aoen7elp5/IgMJ60tmAa/151.ts",
+      "public_url": "http://rgkkw.live:80/live/1Aoen7elp5/IgMJ60tmAa/151.ts",
       "headers": {},
       "source": "external"
     }
