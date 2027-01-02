@@ -92,7 +92,7 @@ jobs:
           EXTERNAL_CHANNELS = [
               {
                   "name": "SAMI TV",
-                  "url": "https://bdix.ottking.top:8082/Sami-TV-Web/index.m3u8",
+                  "url": "https://cnd.ktv.xyz.ci/channels/sami-tv/index.m3u8",
                   "logo": "https://iptvlive.stream/logos/204-2-512.webp",
                   "group": "Bangladesh"
               },
@@ -119,6 +119,24 @@ jobs:
                   "url": "https://da86m1sqpm3o0.cloudfront.net/28072023/smil:starjalsha.smil/chunklist_b1928000.m3u8",
                   "logo": "https://upload.wikimedia.org/wikipedia/commons/e/ef/Star_Jalsha_logo_2023.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
                   "group": "Bangla"
+              },
+              {
+                  "name": "Kidzone",
+                  "url": "https://cnd.ktv.xyz.ci/channels/kidzone/index.m3u8",
+                  "logo": "",
+                  "group": "Teen"
+              },
+              {
+                  "name": "GEM Junior",
+                  "url": "https://cnd.ktv.xyz.ci/channels/gemjunior/index.m3u8",
+                  "logo": "https://i.imgur.com/jK8yzj2.png",
+                  "group": "Teen"
+              },
+              {
+                  "name": "Jungle Book",
+                  "url": "https://cnd.ktv.xyz.ci/channels/janglebook/index.m3u8",
+                  "logo": "https://wallpapers.com/images/featured-small/the-jungle-book-pictures-ejvi9m5tpzyeynbi.webp",
+                  "group": "Teen"
               }
           ]
 
@@ -197,6 +215,17 @@ jobs:
               parsed = urlparse(stream_url)
               if parsed.scheme not in ("http", "https") or not parsed.netloc:
                   raise SystemExit(f"Rejected invalid external stream URL for {name}")
+              matching = next((item for item in channels if item["name"].strip().casefold() == name.casefold()), None)
+              if matching:
+                  matching["url"] = stream_url
+                  matching["public_url"] = stream_url
+                  matching["logo"] = logo or matching.get("logo", "")
+                  matching["group"] = group or matching.get("group", "")
+                  matching["source"] = "external-override"
+                  matching["headers"] = headers if isinstance(headers, dict) else matching.get("headers", {})
+                  existing_urls.add(stream_url)
+                  print(f"Replaced existing Toffee channel URL: {name}")
+                  continue
               if stream_url in existing_urls:
                   print(f"Skipping duplicate external stream URL: {name}")
                   continue
