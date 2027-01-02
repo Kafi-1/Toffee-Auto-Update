@@ -288,8 +288,24 @@ jobs:
           print(f"Generated {len(channels)} IPTV entries.")
           PY
 
-      - name: Publish generated files to Cloudflare KV
+      - name: Check Cloudflare KV reset window
+        id: kv_window
         if: steps.source.outputs.changed == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          RESET_EPOCH="$(date -u -d '2027-01-03 00:00:00 UTC' +%s)"
+          NOW_EPOCH="$(date -u +%s)"
+          if (( NOW_EPOCH >= RESET_EPOCH )); then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "Cloudflare KV reset window reached; publishing is allowed."
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Cloudflare KV daily quota resets at 2027-01-03 00:00 UTC (06:00 Bangladesh). Skipping KV writes safely."
+          fi
+
+      - name: Publish generated files to Cloudflare KV
+        if: steps.source.outputs.changed == 'true' && steps.kv_window.outputs.ready == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -305,7 +321,7 @@ jobs:
           npx --yes wrangler@4 kv key put index.json --path=index.json --namespace-id=537b655ecce94476ad6965490f205b3c --remote
 
       - name: Verify live Worker endpoints
-        if: steps.source.outputs.changed == 'true'
+        if: steps.source.outputs.changed == 'true' && steps.kv_window.outputs.ready == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -335,7 +351,7 @@ jobs:
           exit 1
 
       - name: Check custom playlist hostname
-        if: steps.source.outputs.changed == 'true'
+        if: steps.source.outputs.changed == 'true' && steps.kv_window.outputs.ready == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -363,7 +379,7 @@ jobs:
           fi
 
       - name: Commit all refreshed source and generated files
-        if: steps.source.outputs.changed == 'true'
+        if: steps.source.outputs.changed == 'true' && steps.kv_window.outputs.ready == 'true'
         shell: bash
         run: |
           set -euo pipefail
